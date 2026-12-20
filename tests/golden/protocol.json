@@ -1,0 +1,12 @@
+{
+ "readme": {
+  "bursts_sha256": "b672a73a279a8d3f62b39648876fa7cdb1fad22987f0e10c97701ba3b4b9b44e",
+  "frames_sha256": "c5b45699535689187eea2c4604a2951cc874eac702b2a6440a1d3b39aa6b5574",
+  "states": 5488
+ },
+ "synthetic": {
+  "bursts_sha256": "fc913c55b963c9bc65246c4644bcfd593821f11909d1ba44b234c53b36ced614",
+  "frames_sha256": "9be8fec0c8e7548baf028ab450578d264952b1dbc74a05d50d01c924a84cc21f",
+  "states": 5488
+ }
+}

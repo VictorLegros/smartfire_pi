@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smartfire"
+version = "0.1.0.dev0"
+description = "Raspberry Pi + CC1101 controller for SIT Proflame 2 gas fireplaces"
+license = { file = "LICENSE.txt" }
+requires-python = ">=3.11"
+# Runtime has no PyPI dependencies. On the Pi, spidev and gpiod come from apt
+# (python3-spidev, python3-libgpiod); everything else is the standard library.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "mypy"]
+
+[project.scripts]
+smartfire = "smartfire.bringup.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["smartfire_controller", "alexa_smart_home", "lab"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+# The characterization producer permits only import and call-site edits; retain its original body.
+[tool.ruff.lint.per-file-ignores]
+"tests/golden/capture.py" = ["SIM105", "E501"]
+
+[tool.ruff.format]
+exclude = ["tests/golden/capture.py"]
