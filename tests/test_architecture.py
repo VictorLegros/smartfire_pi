@@ -7,7 +7,35 @@ from pathlib import Path
 
 import pytest
 
+import smartfire
+
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "smartfire"
+SERVICE = SOURCE.with_name("smartfire_service")
+PURE_IMPORTS = {
+    "__future__",
+    "__future__.annotations",
+    "dataclasses",
+    "dataclasses.dataclass",
+    "dataclasses.field",
+    "dataclasses.replace",
+    "typing",
+    "typing.Literal",
+    "smartfire",
+    "smartfire.Features",
+    "smartfire.FireplaceState",
+    "smartfire.LEVEL_MAX",
+    "smartfire_service.protocol",
+    "smartfire_service.protocol.BAD_REQUEST",
+    "smartfire_service.protocol.CHECK_IN",
+    "smartfire_service.protocol.GET_STATE",
+    "smartfire_service.protocol.OFF",
+    "smartfire_service.protocol.Request",
+    "smartfire_service.protocol.STEP",
+    "smartfire_service.protocol.STEP_DIRECTIONS",
+    "smartfire_service.protocol.STEP_FIELDS",
+    "smartfire_service.protocol.TURN_ON",
+    "smartfire_service.policy",
+}
 ALLOWED = {
     "proflame2": set(),
     "bus": set(),
@@ -75,6 +103,7 @@ def dynamic_imports(source: str, module: str):
 
 def violations(source: str, module: str):
     """Return all forbidden smartfire dependencies for one module."""
+    yield from (target for target in imports(source, module) if target.split(".")[0] == "smartfire_service")
     layer = module.split(".")[1]
     if layer not in ALLOWED:
         return
@@ -182,3 +211,52 @@ def test_protocol_bit_manipulation_is_centralized(path):
         return
     forbidden = (ast.LShift, ast.RShift, ast.BitAnd, ast.BitXor, ast.Invert)
     assert not any(isinstance(node, forbidden) for node in ast.walk(ast.parse(path.read_text())))
+
+
+def service_violations(source: str, module: str):
+    facade = {"smartfire", *(f"smartfire.{name}" for name in smartfire.__all__)}
+    client = module == "smartfire_service.ctl"
+    pure = module.startswith("smartfire_service.policy.")
+    yield from dynamic_imports(source, module)
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            yield from (alias.name for alias in node.names if alias.name.split(".")[0] == "smartfire")
+    for target in imports(source, module):
+        root = target.split(".")[0]
+        if root in {"importlib", "builtins"}:
+            yield target
+        if root == "smartfire" and (client or target not in facade):
+            yield target
+        if client and (target == "smartfire_service.daemon" or target.startswith("smartfire_service.daemon.")):
+            yield target
+        if pure and target not in PURE_IMPORTS and not target.startswith("smartfire_service.policy."):
+            yield target
+
+
+@pytest.mark.parametrize("path", sorted(SERVICE.rglob("*.py")), ids=lambda path: str(path.relative_to(SERVICE)))
+def test_service_boundaries(path):
+    module = ".".join(path.relative_to(SERVICE.parent).with_suffix("").parts)
+    assert not list(service_violations(path.read_text(), module))
+
+
+@pytest.mark.parametrize(
+    ("module", "source"),
+    [
+        ("smartfire_service.daemon.server", "from smartfire import fireplace"),
+        ("smartfire_service.daemon.server", "from smartfire.config import Config"),
+        ("smartfire_service.daemon.server", "import smartfire\nsmartfire.fireplace"),
+        ("smartfire_service.daemon.server", "import smartfire as driver\ndriver.Fireplace"),
+        ("smartfire_service.daemon.server", "from smartfire import *"),
+        ("smartfire_service.ctl", "import smartfire"),
+        ("smartfire_service.ctl", "from . import daemon"),
+        ("smartfire_service.policy.rules", "import time"),
+        ("smartfire_service.policy.rules", "from pathlib import Path"),
+        ("smartfire_service.policy.rules", "from smartfire import Fireplace"),
+    ],
+)
+def test_service_guard_rejects_boundary_violations(module, source):
+    assert list(service_violations(source, module))
+
+
+def test_driver_guard_rejects_service_import():
+    assert list(violations("from smartfire_service import policy", "smartfire.__init__"))

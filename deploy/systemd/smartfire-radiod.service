@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=SmartFire radio and fireplace supervisor
+# Wait for networking before the first connectivity probe.
+Wants=network-online.target
+After=network-online.target systemd-tmpfiles-setup.service
+
+[Service]
+Type=notify
+User=smartfire
+# Share the runtime socket with the web user through its command group.
+Group=smartfire-cmd
+SupplementaryGroups=smartfire spi gpio
+ExecStart=/opt/smartfire/venv/bin/smartfire-radiod
+RuntimeDirectory=smartfire
+RuntimeDirectoryMode=0750
+StateDirectory=smartfire
+StateDirectoryMode=0700
+ReadOnlyPaths=/etc/smartfire /run/smartfire-radio
+UMask=0077
+# A tick can include a complete OFF burst batch before the next watchdog notification.
+WatchdogSec=45s
+Restart=on-failure
+RestartSec=3s
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+DevicePolicy=closed
+DeviceAllow=/dev/spidev0.0 rw
+DeviceAllow=/dev/gpiochip0 rw
+
+[Install]
+WantedBy=multi-user.target

@@ -17,6 +17,8 @@ dev = ["pytest", "ruff", "mypy"]
 
 [project.scripts]
 smartfire = "smartfire.bringup.cli:main"
+smartfire-radiod = "smartfire_service.daemon:main"
+smartfire-ctl = "smartfire_service.ctl:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

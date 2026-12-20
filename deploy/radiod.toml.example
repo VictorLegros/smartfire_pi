@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[paths]
+profile = "/etc/smartfire/profile.json"
+radio_config = "/etc/smartfire/config.toml"
+state_dir = "/var/lib/smartfire"
+socket = "/run/smartfire/command.sock"
+
+[policy]
+off_repeats = 2
+off_repeat_spacing_s = 2.5
+off_retry_max = 10
+# Optional levels (0–6) for enabled features. Omit a key to keep the last commanded level.
+# turn_on_light = 0
+# turn_on_fan = 4
+
+[failsafe.connectivity]
+enabled = true
+window_s = 1800
+probe_interval_s = 60
+probe_timeout_s = 5
+hosts = ["1.1.1.1:443", "8.8.8.8:443", "9.9.9.9:443"]
+
+[failsafe.max_run]
+enabled = false
+max_run_s = 14400
+
+[radio]
+self_test_interval_s = 600
