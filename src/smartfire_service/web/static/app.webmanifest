@@ -1,0 +1,12 @@
+{
+  "name": "SmartFire",
+  "short_name": "SmartFire",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#161915",
+  "theme_color": "#161915",
+  "icons": [
+    {"src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

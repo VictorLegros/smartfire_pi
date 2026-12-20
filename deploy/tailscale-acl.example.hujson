@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Replace the example identities. Remove broader rules that also match the Pi.
+{
+  "groups": {
+    "group:family": ["operator@example.com"],
+  },
+  "tagOwners": {
+    "tag:smartfire-pi": ["autogroup:admin"],
+  },
+  "acls": [
+    {"action": "accept", "proto": "tcp", "src": ["group:family"], "dst": ["tag:smartfire-pi:443"]},
+  ],
+  "tests": [
+    {"src": "operator@example.com", "accept": ["tag:smartfire-pi:443"], "deny": [
+      "tag:smartfire-pi:22", "tag:smartfire-pi:8080", "tag:smartfire-pi:8081",
+    ]},
+  ],
+}

@@ -1,0 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#30372c"/>
+  <path fill="#f5ca89" d="M34 8c2 13 18 19 18 33a20 20 0 0 1-40 0c0-9 5-16 10-21-1 8 3 10 5 10 5-5 9-14 7-22Z"/>
+  <path fill="#b9503e" d="M34 31c1 6 8 10 8 17a10 10 0 0 1-20 0c0-4 2-7 5-10 0 4 2 5 3 5 3-4 4-8 4-12Z"/>
+</svg>

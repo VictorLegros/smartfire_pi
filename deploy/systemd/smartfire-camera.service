@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=SmartFire loopback camera (µStreamer)
+
+[Service]
+User=smartfire-camera
+Group=smartfire-camera
+SupplementaryGroups=video
+# Use MJPEG from the UVC device and let the camera produce JPEG frames.
+ExecStart=/usr/bin/ustreamer --host=127.0.0.1 --port=8081 --device=/dev/video0 --format=MJPEG --encoder=HW --resolution=1280x720 --desired-fps=5 --slowdown
+Restart=on-failure
+RestartSec=3s
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+DevicePolicy=closed
+DeviceAllow=/dev/video0 rw
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

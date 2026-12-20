@@ -215,7 +215,7 @@ def test_protocol_bit_manipulation_is_centralized(path):
 
 def service_violations(source: str, module: str):
     facade = {"smartfire", *(f"smartfire.{name}" for name in smartfire.__all__)}
-    client = module == "smartfire_service.ctl"
+    client = module == "smartfire_service.ctl" or module.startswith("smartfire_service.web.")
     pure = module.startswith("smartfire_service.policy.")
     yield from dynamic_imports(source, module)
     for node in ast.walk(ast.parse(source)):
@@ -249,6 +249,7 @@ def test_service_boundaries(path):
         ("smartfire_service.daemon.server", "from smartfire import *"),
         ("smartfire_service.ctl", "import smartfire"),
         ("smartfire_service.ctl", "from . import daemon"),
+        ("smartfire_service.web.server", "from ..daemon import Supervisor"),
         ("smartfire_service.policy.rules", "import time"),
         ("smartfire_service.policy.rules", "from pathlib import Path"),
         ("smartfire_service.policy.rules", "from smartfire import Fireplace"),

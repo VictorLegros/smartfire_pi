@@ -5,7 +5,7 @@ readonly non_owner_write_mask=022
 umask 022
 
 usage() {
-    printf 'Usage: sudo bash deploy/install.sh [--profile PATH] [--start]\n'
+    printf 'Usage: sudo bash deploy/install.sh [--profile PATH] [--camera] [--start]\n'
 }
 
 fail() {
@@ -31,6 +31,7 @@ parse_options() {
                 profile=$2
                 shift 2
                 ;;
+            --camera) camera=true; shift ;;
             --start) start=true; shift ;;
             -h|--help) usage; exit 0 ;;
             *) usage >&2; exit 2 ;;
@@ -56,15 +57,21 @@ check_install_inputs() {
     else
         [[ -f "$profile_path" && ! -L "$profile_path" ]] || fail 'The first install requires --profile'
     fi
+    if "$camera"; then
+        [[ -x /usr/bin/ustreamer ]] || fail 'Install the ustreamer package before using --camera'
+        units+=(smartfire-camera.service)
+    fi
 }
 
 provision_accounts() {
-    local group user=smartfire
-    for group in smartfire smartfire-cmd spi gpio; do
+    local group user
+    for group in smartfire smartfire-web smartfire-camera smartfire-cmd spi gpio video; do
         getent group "$group" >/dev/null || groupadd --system "$group"
     done
-    id -u "$user" >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /nonexistent \
-        --shell /usr/sbin/nologin --gid "$user" "$user"
+    for user in smartfire smartfire-web smartfire-camera; do
+        id -u "$user" >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /nonexistent \
+            --shell /usr/sbin/nologin --gid "$user" "$user"
+    done
 }
 
 cleanup() {
@@ -138,6 +145,7 @@ promote_environment() {
 }
 
 profile=''
+camera=false
 start=false
 parse_options "$@"
 
@@ -147,7 +155,7 @@ app=/opt/smartfire
 config=/etc/smartfire
 profile_path=$config/profile.json
 venv=$app/venv
-units=(smartfire-radiod.service)
+units=(smartfire-radiod.service smartfire-web.service)
 
 lock_install_directory
 check_install_inputs
@@ -164,6 +172,7 @@ trap 'exit 143' TERM
 
 build_environment
 install_example radiod.toml smartfire
+install_example web.toml smartfire-web
 install_profile
 install_units
 promote_environment

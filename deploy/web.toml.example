@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+socket = "/run/smartfire/command.sock"
+unix_socket = "/run/smartfire-web/web.sock"
+# For loopback TCP development, remove unix_socket and optionally set port.
+# port = 8080
+# Add the exact Tailscale login names allowed to use the fireplace.
+allowed_logins = []
+# Uncomment if using the local camera unit.
+# camera_url = "http://127.0.0.1:8081"

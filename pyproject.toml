@@ -19,9 +19,14 @@ dev = ["pytest", "ruff", "mypy"]
 smartfire = "smartfire.bringup.cli:main"
 smartfire-radiod = "smartfire_service.daemon:main"
 smartfire-ctl = "smartfire_service.ctl:main"
+smartfire-web = "smartfire_service.web:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["smartfire", "smartfire.*", "smartfire_service", "smartfire_service.*"]
+
+[tool.setuptools.package-data]
+"smartfire_service.web" = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

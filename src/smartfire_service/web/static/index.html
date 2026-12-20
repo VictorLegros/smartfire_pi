@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161915">
+  <title>SmartFire</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/static/app.webmanifest">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <img src="/static/icon.svg" width="32" height="32" alt="">
+    <h1>SmartFire</h1>
+    <span id="connection">Connecting</span>
+  </header>
+  <main>
+    <div class="off-bar">
+      <button id="off" type="button">OFF</button>
+      <p id="command-result" role="status"></p>
+    </div>
+    <section class="panel" aria-labelledby="control-heading">
+      <h2 id="control-heading">Fireplace</h2>
+      <p id="power">State unknown</p>
+      <p id="state-age" class="detail" hidden></p>
+      <p id="fault" role="status" hidden></p>
+      <p id="failsafe" class="detail" hidden></p>
+      <div class="actions">
+        <button id="turn-on" type="button" disabled>Turn on</button>
+        <button id="check-in" type="button" hidden disabled>Keep on</button>
+      </div>
+      <div class="level" data-field="flame">
+        <span class="level-label">Flame</span>
+        <button type="button" data-delta="-1" aria-label="Decrease flame" disabled>−</button>
+        <span class="value" aria-label="Flame level">—</span>
+        <button type="button" data-delta="1" aria-label="Increase flame" disabled>+</button>
+      </div>
+      <div class="level" data-field="light" hidden>
+        <span class="level-label">Light</span>
+        <button type="button" data-delta="-1" aria-label="Decrease light" disabled>−</button>
+        <span class="value" aria-label="Light level">—</span>
+        <button type="button" data-delta="1" aria-label="Increase light" disabled>+</button>
+      </div>
+      <div class="level" data-field="fan" hidden>
+        <span class="level-label">Fan</span>
+        <button type="button" data-delta="-1" aria-label="Decrease fan" disabled>−</button>
+        <span class="value" aria-label="Fan level">—</span>
+        <button type="button" data-delta="1" aria-label="Increase fan" disabled>+</button>
+      </div>
+    </section>
+    <section id="camera" class="panel" aria-labelledby="camera-heading" hidden>
+      <h2 id="camera-heading">Camera</h2>
+      <p id="camera-status" class="detail"></p>
+      <img id="snapshot" alt="Fireplace camera snapshot" hidden>
+    </section>
+  </main>
+</body>
+</html>

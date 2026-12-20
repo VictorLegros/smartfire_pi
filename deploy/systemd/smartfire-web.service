@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=SmartFire web service
+After=smartfire-radiod.service
+
+[Service]
+User=smartfire-web
+Group=smartfire-cmd
+SupplementaryGroups=smartfire-web
+ExecStart=/opt/smartfire/venv/bin/smartfire-web
+# The local Serve proxy connects through the private listener in this directory.
+RuntimeDirectory=smartfire-web
+RuntimeDirectoryMode=0750
+UMask=0077
+Restart=on-failure
+RestartSec=3s
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+# IPv4 is for the loopback camera fetch.
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target
